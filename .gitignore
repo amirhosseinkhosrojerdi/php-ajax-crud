@@ -1,1 +1,5 @@
-upload/
+src/upload/
+.env
+.DS_Store
+.idea/
+.vscode/

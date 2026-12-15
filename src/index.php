@@ -1,14 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 	<head>
 	    <meta charset="utf-8">
 	    <meta http-equiv="X-UA-Compatible" content="IE=edge">
 	    <meta name="viewport" content="width=device-width, initial-scale=1">
-	    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-	    <meta name="description" content="">
-	    <meta name="author" content="">
-	    <link rel="icon" href="../../favicon.ico">
-	    <title>Ajax</title>
+	    <meta name="description" content="CRUD demo with PHP, PDO, MySQL, jQuery AJAX and DataTables">
+	    <title>Users · PHP + AJAX CRUD</title>
 	    <link rel="stylesheet" type="text/css" href="css/main.css">
 	    <!-- Bootstrap core CSS -->
 	    <link href="css/dataTables.bootstrap.min.css" rel="stylesheet">
@@ -24,13 +21,11 @@
 	            <span class="icon-bar"></span>
 	            <span class="icon-bar"></span>
 	          </button>
-	          <a class="navbar-brand" href="#">Ajax</a>
+	          <a class="navbar-brand" href="#">PHP + AJAX CRUD</a>
 	        </div>
 	        <div id="navbar" class="collapse navbar-collapse">
 	          <ul class="nav navbar-nav">
 	            <li class="active"><a href="#">Home</a></li>
-	            <li><a href="#">About</a></li>
-	            <li><a href="#">Contact</a></li>
 	          </ul>
 	        </div><!--/.nav-collapse -->
 	      </div>
@@ -80,11 +75,11 @@
 								</div>
 								<div class="form-group">
 								    <label for="age">Age</label>
-								    <input type="text" class="form-control" name="age" id="age" placeholder="Please enter your age!">
+								    <input type="number" min="1" max="120" class="form-control" name="age" id="age" placeholder="Please enter your age!">
 								</div>
 								<div class="form-group">
 								    <label for="userimage">Image User</label>
-								    <input type="file" class="form-control" name="userimage" id="userimage">
+								    <input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" name="userimage" id="userimage">
 								</div>
 								<span id="user_upload_image"></span>
 							</div>
@@ -102,8 +97,6 @@
 		</div><!-- /.container -->
 		<script type="text/javascript" src="js/jquery.min.js"></script>
 		<script type="text/javascript" src="js/jquery.dataTables.min.js"></script>
-		<!-- ================ npm javascript ================ -->
-	    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
 		<!-- ================ Bootstrap core JavaScript ================ -->
 	    <script type="text/javascript" src="js/dataTables.bootstrap.min.js"></script>
 	    <script type="text/javascript" src="js/bootstrap.min.js"></script>
@@ -127,79 +120,64 @@
 			    	$('#user_upload_image').html('');
 			    });
 
+			    function message(xhr){
+			    	return (xhr.responseJSON && xhr.responseJSON.message) || 'Request failed';
+			    }
+
 			    $(document).on('submit','#user_form',function(event){
 			    	event.preventDefault();
-			    	var firstname = $('#firstname').val();
-			    	var lastname = $('#lastname').val();
-			    	var email = $('#email').val();
-			    	var age = $('#age').val();
 			    	var ext = $('#userimage').val().split('.').pop().toLowerCase();
-			    	if(ext != ''){
-			    		if(jQuery.inArray(ext,['jpg','png','tif','jpeg']) == -1){
-			    			alert('Invalid Image Selected!');
-			    			$('#userimage').val('');
-			    			return false;
-			    		}
-			    	}
-
-			    	if(firstname != '' && lastname != '' && email != '' && age != ''){
-			    		$.ajax({
-			    			url: "insert.php",
-			    			method: "POST",
-			    			data: new FormData(this),
-			    			contentType: false,
-			    			processData: false,
-			    			success: function(data){
-			    				alert(data);
-			    				$('#user_form')[0].reset();
-			    				$('#addmodal').modal('hide');
-			    				dataTable.ajax.reload();
-			    			}
-			    		})
-			    	}else{
-			    		alert('Please Enter All Data Form!');
-			    	}
-			    });
-
-			    //edit or click update
-			    $(document).on('click', '.update', function(){
-			    	var user_id = $(this).attr('id');
-			    	$.ajax({
-			    		url:"fetch_update.php",
-			    		method:"POST",
-			    		data:{user_id:user_id},
-			    		dataType:"json",
-			    		success:function(data){
-			    			$("#addmodal").modal('show');
-			    			$("#firstname").val(data.firstname);
-			    			$("#lastname").val(data.lastname);
-			    			$("#email").val(data.email);
-			    			$("#age").val(data.age);
-			    			$("#user_upload_image").html(data.user_image);
-			    			$(".modal-title").text("Edit User");
-			    			$("#user_id").val(user_id);
-			    			$('#action').val('Edit');
-			    			$('#operation').val('Edit');
-			    		}
-			    	});
-			    });
-
-			    //delete
-			    $(document).on('click', '.delete', function(){
-			    	var user_id = $(this).attr('id');
-			    	if(confirm("Are you sure you want to delete this record?")){
-			    		$.ajax({
-			    			url:"delete.php",
-			    			method:"POST",
-			    			data:{user_id:user_id},
-			    			success:function(data){
-			    				alert(data);
-			    				dataTable.ajax.reload();
-			    			}
-			    		});
-			    	}else{
+			    	if(ext != '' && jQuery.inArray(ext,['jpg','jpeg','png','webp']) == -1){
+			    		alert('Please choose a JPEG, PNG or WebP image.');
+			    		$('#userimage').val('');
 			    		return false;
 			    	}
+			    	if(!this.checkValidity() || !$('#firstname').val() || !$('#lastname').val() || !$('#email').val() || !$('#age').val()){
+			    		alert('Please fill in every field.');
+			    		return false;
+			    	}
+			    	$.ajax({
+			    		url: "insert.php",
+			    		method: "POST",
+			    		data: new FormData(this),
+			    		contentType: false,
+			    		processData: false,
+			    		dataType: "json"
+			    	}).done(function(data){
+			    		alert(data.message);
+			    		$('#user_form')[0].reset();
+			    		$('#addmodal').modal('hide');
+			    		dataTable.ajax.reload(null, false);
+			    	}).fail(function(xhr){ alert(message(xhr)); });
+			    });
+
+			    // edit: load the user into the form
+			    $(document).on('click', '.update', function(){
+			    	var user_id = $(this).data('id');
+			    	$.post("fetch_update.php", {user_id: user_id}, null, "json").done(function(data){
+			    		$("#addmodal").modal('show');
+			    		$("#firstname").val(data.firstname);
+			    		$("#lastname").val(data.lastname);
+			    		$("#email").val(data.email);
+			    		$("#age").val(data.age);
+			    		$("#user_upload_image").empty();
+			    		if(data.image){
+			    			$("<img>", {src: "upload/" + data.image, "class": "img-thumbnail", width: 50, alt: ""}).appendTo("#user_upload_image");
+			    		}
+			    		$(".modal-title").text("Edit User");
+			    		$("#user_id").val(user_id);
+			    		$('#action').val('Edit');
+			    		$('#operation').val('Edit');
+			    	}).fail(function(xhr){ alert(message(xhr)); });
+			    });
+
+			    // delete
+			    $(document).on('click', '.delete', function(){
+			    	if(!confirm("Are you sure you want to delete this record?")) return false;
+			    	$.post("delete.php", {user_id: $(this).data('id')}, null, "json").done(function(data){
+			    		alert(data.message);
+			    		dataTable.ajax.reload(null, false);
+			    	}).fail(function(xhr){ alert(message(xhr)); });
 			    });
 			} );
 	    </script>
