@@ -1,5 +1,7 @@
-src/upload/
+/vendor/
+/public/uploads/
+.phpunit.cache/
 .env
-.DS_Store
 .idea/
 .vscode/
+.phpunit.result.cache

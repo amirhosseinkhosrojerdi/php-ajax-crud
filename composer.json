@@ -1,0 +1,18 @@
+{
+    "name": "amirhosseinkhosrojerdi/php-ajax-crud",
+    "description": "CRUD with plain PHP, PDO, MariaDB, fetch() and DataTables server-side processing.",
+    "license": "proprietary",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "ext-pdo_mysql": "*",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

@@ -2,20 +2,30 @@ name: ci
 
 on:
   push:
-    branches: [develope, master, main]
   pull_request:
 
 jobs:
-  lint-and-smoke:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.4", "8.5", "8.6"]
+    name: unit (PHP ${{ matrix.php }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+
+  smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: PHP syntax check
-        run: for f in src/*.php; do php -l "$f"; done
-      - name: Start the stack
-        run: docker compose up -d --build --wait
-      - name: Smoke test
-        run: |
-          curl -sf -X POST localhost:8080/fetch.php -d "draw=1&start=0&length=10" | grep -q '"recordsTotal":3'
-          curl -s -X POST localhost:8080/insert.php -F firstname=A -F lastname=B -F email=a@example.com -F age=20 -F operation=Add | grep -q "User added"
-          curl -s -X POST localhost:8080/insert.php -F firstname=A -F lastname=B -F email=bad -F age=20 -F operation=Add | grep -q "email is not valid"
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait
+      - run: tests/smoke.sh
+      - if: failure()
+        run: docker compose logs

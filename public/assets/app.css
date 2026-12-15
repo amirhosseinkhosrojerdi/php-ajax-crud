@@ -1,0 +1,13 @@
+#users td img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+}
+
+#users .avatar-placeholder {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border-radius: .375rem;
+    background: var(--bs-secondary-bg);
+}
