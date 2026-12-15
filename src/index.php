@@ -106,6 +106,7 @@
 			        "processing":true,
 					"serverSide":true,
      				"order": [],
+     				"columnDefs": [{"orderable": false, "targets": [0, 5, 6, 7]}],
 					"ajax":{
 						url:"fetch.php",
 						type:"POST"
